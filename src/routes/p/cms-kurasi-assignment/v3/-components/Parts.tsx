@@ -4,7 +4,7 @@ import { Badge } from '@/shared/ui/Badge'
 import type { Materi } from '../-data/seed'
 import { alasanLabel, type Alasan } from '../-logic/labels'
 import type { AssignForm } from '../-logic/useAssignForm'
-import { impactQuery, type AssignResult, type Impact } from '../-queries'
+import { dapatDiubah, impactQuery, type AssignResult, type Impact } from '../-queries'
 import { useSim } from '../-logic/simulation'
 import { Alert } from './Modal'
 import { useNames } from './names'
@@ -20,7 +20,7 @@ export function lockedMap(impact: Impact | undefined) {
 
 /** Can the admin confirm, given the impact and what they typed? */
 export function confirmReady(impact: Impact | undefined, typed: string) {
-  if (!impact || impact.dapat_diubah === 0) return false
+  if (!impact || dapatDiubah(impact) === 0) return false
   return impact.akan_direset > 0 ? typed.trim() === String(impact.akan_direset) : true
 }
 
@@ -120,7 +120,7 @@ export function ImpactSection({
     <div className="flex flex-col gap-4">
       <div className="text-body-sm">
         <p>
-          <span className="font-semibold">{d.dapat_diubah} materi akan diubah</span> saat ini
+          <span className="font-semibold">{dapatDiubah(d)} materi akan diubah</span> saat ini
           {d.terkunci.length ? `, ${d.terkunci.length} terkunci` : ''}.
         </p>
         <p className="mt-1 text-helper text-text-subdued">
@@ -164,7 +164,7 @@ export function ImpactSection({
             </Field>
           </div>
         </Alert>
-      ) : d.dapat_diubah > 0 ? (
+      ) : dapatDiubah(d) > 0 ? (
         <p className="text-body-sm text-text-subdued">Tidak ada pekerjaan kurasi yang dihapus.</p>
       ) : (
         <Alert tone="critical" title="Tidak ada materi yang dapat diubah." />

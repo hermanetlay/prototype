@@ -87,10 +87,18 @@ export const handlers = [
     return HttpResponse.json({ data: jenjang })
   }),
 
+  // Mirrors the real GET /cms/institusi: `nama` ILIKE filter, limit default 10 / max 50, offset, meta.
   http.get(`${base}/institusi`, async ({ request }) => {
     await wait()
-    const q = (new URL(request.url).searchParams.get('q') ?? '').toLowerCase()
-    return HttpResponse.json({ data: institusi.filter((i) => i.nama.toLowerCase().includes(q)) })
+    const sp = new URL(request.url).searchParams
+    const nama = (sp.get('nama') ?? '').toLowerCase()
+    const limit = Math.min(Math.max(Number(sp.get('limit') ?? 10) || 10, 1), 50)
+    const offset = Math.max(Number(sp.get('offset') ?? 0) || 0, 0)
+    const rows = institusi.filter((i) => i.nama.toLowerCase().includes(nama))
+    return HttpResponse.json({
+      data: rows.slice(offset, offset + limit),
+      meta: { limit, offset, total: rows.length },
+    })
   }),
 
   http.get(`${base}/kelompok-instrumen`, async ({ request }) => {
@@ -212,7 +220,6 @@ export const handlers = [
     const ids = (new URL(request.url).searchParams.get('materi_ids') ?? '').split(',').filter(Boolean)
     maybeFlip(ids)
     const terkunci: { materi_id: string; alasan: Alasan; status?: string }[] = []
-    let dapat = 0
     let reset = 0
     let kurator = 0
     let diperiksa = 0
@@ -228,7 +235,6 @@ export const handlers = [
         terkunci.push({ materi_id: id, ...lock })
         continue
       }
-      dapat++
       if (m.status === 'Penugasan Institusi') continue
       reset++
       for (const row of [m.media, m.substansi]) {
@@ -240,7 +246,6 @@ export const handlers = [
     return HttpResponse.json({
       data: {
         jumlah_materi: ids.length,
-        dapat_diubah: dapat,
         terkunci,
         akan_direset: reset,
         pekerjaan_hilang: {

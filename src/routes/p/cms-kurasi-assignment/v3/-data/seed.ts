@@ -93,6 +93,13 @@ export const institusi: Institusi[] = [
   { id: 'i-pustekkom', nama: 'Pusat Teknologi Pembelajaran' },
   { id: 'i-pusbuk', nama: 'Pusat Perbukuan Nasional' },
   { id: 'i-lpmp', nama: 'Lembaga Penjaminan Mutu Pendidikan Banten' },
+  // More than one page (10) so the picker's "Muat lainnya" is visible; the real API pages the same way.
+  ...[
+    'Aceh', 'Sumatera Utara', 'Sumatera Barat', 'Riau', 'Jambi', 'Sumatera Selatan', 'Lampung', 'DKI Jakarta',
+    'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur', 'Bali', 'Nusa Tenggara Barat', 'Kalimantan Barat',
+    'Kalimantan Timur', 'Sulawesi Selatan', 'Sulawesi Utara', 'Maluku', 'Papua', 'Kepulauan Riau',
+    'Bengkulu', 'Gorontalo', 'Kalimantan Selatan', 'Sulawesi Tengah',
+  ].map((n) => ({ id: `i-bpmp-${n.toLowerCase().replace(/ /g, '-')}`, nama: `BPMP ${n}` })),
 ]
 
 export const kelompok: Kelompok[] = jenjang.flatMap((j) =>

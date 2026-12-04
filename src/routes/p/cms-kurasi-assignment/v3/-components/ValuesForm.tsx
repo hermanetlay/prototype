@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Field, controlClass } from '@/shared/ui/Field'
 import type { Tipe } from '../-data/seed'
 import type { AssignForm, FieldKey } from '../-logic/useAssignForm'
-import { institusiQuery, kelompokQuery } from '../-queries'
+import { institusiPagedQuery, kelompokQuery } from '../-queries'
 import { useNames } from './names'
 
 function Lbl({ text, k, form }: { text: string; k: FieldKey; form: AssignForm }) {
@@ -31,7 +31,9 @@ export function InstitusiPicker({
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const names = useNames()
-  const list = useQuery(institusiQuery(q))
+  const list = useInfiniteQuery(institusiPagedQuery(q))
+  const rows = list.data?.pages.flatMap((p) => p.data) ?? []
+  const total = list.data?.pages[0]?.meta.total ?? 0
   return (
     <div className="relative">
       <input
@@ -51,8 +53,8 @@ export function InstitusiPicker({
         <ul className="absolute z-20 mt-1 max-h-48 w-full overflow-auto rounded-lg border border-border bg-surface shadow-md">
           {list.isFetching && !list.data ? (
             <li className="px-3 py-2 text-body-sm text-text-subdued">Memuat…</li>
-          ) : list.data?.data.length ? (
-            list.data.data.map((i) => (
+          ) : rows.length ? (
+            rows.map((i) => (
               <li key={i.id}>
                 <button
                   type="button"
@@ -69,6 +71,26 @@ export function InstitusiPicker({
           ) : (
             <li className="px-3 py-2 text-body-sm text-text-subdued">Institusi tidak ditemukan</li>
           )}
+          {rows.length ? (
+            <li className="flex items-center justify-between gap-2 border-t border-border px-3 py-2 text-body-sm text-text-subdued">
+              <span>
+                Menampilkan {rows.length} dari {total}
+              </span>
+              {list.hasNextPage ? (
+                <button
+                  type="button"
+                  disabled={list.isFetchingNextPage}
+                  onMouseDown={(e) => {
+                    e.preventDefault()
+                    void list.fetchNextPage()
+                  }}
+                  className="font-semibold text-text-interactive hover:underline disabled:opacity-50"
+                >
+                  {list.isFetchingNextPage ? 'Memuat…' : 'Muat lainnya'}
+                </button>
+              ) : null}
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </div>
