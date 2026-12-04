@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Field } from '@/shared/ui/Field'
 import type { Tipe } from '../-data/seed'
-import { institusiQuery, kelompokQuery, type KonfigurasiValuesBody } from '../-queries'
-import { SearchPick, SelectInput } from './Sdk'
+import { kelompokQuery, type KonfigurasiValuesBody } from '../-queries'
+import { SelectInput } from './Sdk'
+import { InstitusiPicker } from './ValuesForm'
 
 export type FormErrors = Partial<Record<keyof KonfigurasiValuesBody | 'nama' | 'jenjang_id' | 'tipe_materi', string>>
 
@@ -73,19 +74,9 @@ export function KonfigurasiValuesFields({
   tipe: Tipe | ''
   errors: FormErrors
 }) {
-  const inst = useQuery(institusiQuery(''))
-  const opts = (inst.data?.data ?? []).map((i) => ({ value: i.id, label: i.nama }))
   const pick = (id: string, label: string, k: keyof KonfigurasiValuesBody) => (
     <Field label={label} htmlFor={id} error={errors[k]}>
-      <SearchPick
-        id={id}
-        value={values[k]}
-        onChange={(v) => set({ [k]: v })}
-        options={opts}
-        loading={inst.isLoading}
-        invalid={!!errors[k]}
-        placeholder="Cari institusi"
-      />
+      <InstitusiPicker id={id} value={values[k]} onChange={(v) => set({ [k]: v })} />
     </Field>
   )
   const kurasi = values.proses_bisnis === 'Kurasi'

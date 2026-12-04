@@ -5,7 +5,7 @@ import { Field } from '@/shared/ui/Field'
 import { Table, Td, Th } from '@/shared/ui/Table'
 import { alasanLabel } from '../-logic/labels'
 import { predict, useAssignForm } from '../-logic/useAssignForm'
-import { useAssign, type AssignResult } from '../-queries'
+import { dapatDiubah, useAssign, type AssignResult } from '../-queries'
 import type { DialogProps } from './DialogTypes'
 import { Alert, Modal, Stepper } from './Modal'
 import { useNames } from './names'
@@ -60,7 +60,7 @@ export function ReviewDialog({ materi, onClose, onApplied }: DialogProps) {
           </Button>
         )}
         {step === 0 ? (
-          <Button disabled={!impact.data || impact.data.dapat_diubah === 0} onClick={() => setStep(1)}>
+          <Button disabled={!impact.data || dapatDiubah(impact.data) === 0} onClick={() => setStep(1)}>
             Lanjut
           </Button>
         ) : step === 1 ? (
@@ -132,7 +132,7 @@ export function ReviewDialog({ materi, onClose, onApplied }: DialogProps) {
           </div>
           {impact.data ? (
             <p className="text-body-sm">
-              <span className="font-semibold">{impact.data.dapat_diubah} materi dapat diubah</span> saat ini,{' '}
+              <span className="font-semibold">{dapatDiubah(impact.data)} materi dapat diubah</span> saat ini,{' '}
               {impact.data.terkunci.length} terkunci.
             </p>
           ) : null}

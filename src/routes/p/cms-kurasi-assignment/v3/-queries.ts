@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { infiniteQueryOptions, keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Institusi, Jenjang, Kelompok, Materi, KonfigurasiKurasi, ProsesBisnis, Review, Tipe, Jenis } from './-data/seed'
 import type { Alasan } from './-logic/labels'
 import { getSim } from './-logic/simulation'
@@ -50,11 +50,32 @@ export const jenjangQuery = queryOptions({
   staleTime: Infinity,
 })
 
-export const institusiQuery = (q: string) =>
+/** Real API caps `limit` at 50; the pickers search by `nama` instead of loading everything. */
+export const INSTITUSI_PAGE = 10
+type InstitusiPage = { data: Institusi[]; meta: { limit: number; offset: number; total: number } }
+
+/** Whole-list lookup (id -> name). One page of 50, the API maximum. */
+export const institusiQuery = (nama: string) =>
   queryOptions({
-    queryKey: [...key, 'institusi', q],
-    queryFn: () => json<{ data: Institusi[] }>(`${base}/institusi${qs({ q })}`),
+    queryKey: [...key, 'institusi', nama],
+    queryFn: () => json<InstitusiPage>(`${base}/institusi${qs({ nama, limit: '50', offset: '0' })}`),
     placeholderData: keepPreviousData,
+    staleTime: Infinity,
+  })
+
+/** Picker: searches by `nama` and loads INSTITUSI_PAGE rows at a time ("Muat lainnya"). */
+export const institusiPagedQuery = (nama: string) =>
+  infiniteQueryOptions({
+    queryKey: [...key, 'institusi-paged', nama],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      json<InstitusiPage>(
+        `${base}/institusi${qs({ nama, limit: String(INSTITUSI_PAGE), offset: String(pageParam) })}`,
+      ),
+    getNextPageParam: (last) => {
+      const next = last.meta.offset + last.data.length
+      return next < last.meta.total ? next : undefined
+    },
     staleTime: Infinity,
   })
 
@@ -79,7 +100,6 @@ export const konfigurasiQuery = (p: { jenjang_id: string; tipe: Tipe; q: string 
 
 export type Impact = {
   jumlah_materi: number
-  dapat_diubah: number
   terkunci: { materi_id: string; alasan: Alasan; status?: string }[]
   akan_direset: number
   pekerjaan_hilang: {
@@ -88,6 +108,9 @@ export type Impact = {
     kurasi_lolos_atau_ditolak: number
   }
 }
+
+/** Derived by the FE: the API has no `dapat_diubah` field. */
+export const dapatDiubah = (d: Pick<Impact, 'jumlah_materi' | 'terkunci'>) => d.jumlah_materi - d.terkunci.length
 
 export const impactQuery = (ids: string[], simulateError: boolean) =>
   queryOptions({

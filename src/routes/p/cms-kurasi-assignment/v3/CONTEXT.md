@@ -26,6 +26,7 @@ Does the flow still read clearly once the preset is called **Konfigurasi Kurasi*
 - The picker step label is "Konfigurasi Kurasi (opsional)"; empty picker means "Tanpa konfigurasi".
 - Client-side required check on edit also shows the "Semua isian wajib diisi" alert, so the server message and the form agree.
 - Four complete konfigurasi added to the seed (SMA modul ajar, SMP buku teks, SMA video, SMP modul ajar); 22 in total. The seed topic "Pengantar Pemrograman" became "Pengantar Koding" so the vocabulary grep stays clean.
+- 2026-12-04: the institusi pickers (assignment dialog and Konfigurasi create/edit) now mirror the existing `GET /cms/institusi` (RFC E8): `nama` search, `limit`/`offset`, `meta.total`. They load 10 at a time with a "Muat lainnya" button and a "Menampilkan N dari M" footer; the seed has 34 institusi so a second page exists. The id-to-name lookup still loads one page of 50.
 - Not exercised in a real browser (typecheck and build only).
 
 ## Open questions
