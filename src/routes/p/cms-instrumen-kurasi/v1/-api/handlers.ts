@@ -11,7 +11,6 @@ import {
   guardDuplicateKelompok,
   guardProgramEdit,
   indikatorCount,
-  isReady,
   validateIndikator,
   validateKelompok,
   validateNama,
@@ -50,7 +49,6 @@ function item(k: KelompokRec) {
     jenjang: jenjangView(k.jenjang_ids),
     jumlah_kategori: k.kategori.length,
     jumlah_indikator: indikatorCount(k),
-    siap_dipakai: isReady(k),
     updated_at: k.updated_at,
   }
 }

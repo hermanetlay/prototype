@@ -33,7 +33,6 @@ export type KelompokItem = {
   jenjang: Jenjang[]
   jumlah_kategori: number
   jumlah_indikator: number
-  siap_dipakai: boolean
   updated_at: string
 }
 export type KategoriRef = { id: string; nama: string; jumlah_indikator: number }

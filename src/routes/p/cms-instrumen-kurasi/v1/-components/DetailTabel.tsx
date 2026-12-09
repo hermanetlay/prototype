@@ -30,6 +30,7 @@ type Dialog =
 export function DetailTabel({ k }: { k: KelompokDetail }) {
   const [dlg, setDlg] = useState<Dialog | null>(null)
   const close = () => setDlg(null)
+  const ready = k.jumlah_kategori > 0 && k.jumlah_indikator > 0 // derived: the API has no siap_dipakai
   const results = useQueries({ queries: k.kategori.map((c) => kategoriQuery(c.id)) })
 
   return (
@@ -39,7 +40,7 @@ export function DetailTabel({ k }: { k: KelompokDetail }) {
       <div className="sticky top-header z-30 -mx-6 border-b border-border bg-surface px-6 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 text-body-sm">
-            <Badge tone={k.siap_dipakai ? 'success' : 'warning'}>{k.siap_dipakai ? 'Siap dipakai' : 'Belum siap'}</Badge>
+            <Badge tone={ready ? 'success' : 'warning'}>{ready ? 'Siap dipakai' : 'Belum siap'}</Badge>
             <span className="text-text-subdued">
               {k.jumlah_kategori} kategori · {k.jumlah_indikator} indikator
             </span>
