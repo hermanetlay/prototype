@@ -105,12 +105,21 @@ export const handlers = [
     await wait()
     const p = new URL(request.url).searchParams
     const jenis = p.get('jenis_kurasi') ?? p.get('jenis')
-    const j = p.get('jenjang_id')
+    const NIL = '00000000-0000-0000-0000-000000000000'
+    const js = p.getAll('jenjang_id')
+    const jOn = js.length > 0 && !js.includes(NIL)
     const t = p.get('tipe_materi')
+    const status = p.get('status')
     return HttpResponse.json({
-      data: kelompok.filter(
-        (k) => (!jenis || k.jenis === jenis) && (!j || k.jenjang_id === j) && (!t || k.tipe === null || k.tipe === t),
-      ),
+      data: kelompok
+        .filter(
+          (k) =>
+            (!jenis || k.jenis === jenis) &&
+            (!jOn || js.includes(k.jenjang_id)) &&
+            (!t || k.tipe === null || k.tipe === t) &&
+            (!status || k.status === status),
+        )
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at) || a.nama.localeCompare(b.nama)),
     })
   }),
 

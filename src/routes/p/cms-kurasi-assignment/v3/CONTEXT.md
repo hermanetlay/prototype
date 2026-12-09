@@ -4,7 +4,7 @@ Part of [cms-kurasi-assignment](../CONTEXT.md). Copy of the frozen [v2](../v2/CO
 
 - **RFC:** `docs/rfc/admin-super-kurasi-assignment-and-program.md` in the command-center repo (Draft v2, 2026-11-30; sections 3, 4.1, 5.2, 5.5, 6.3, 7.1 to 7.3; decisions Q27 to Q29).
 - **URLs:** `/p/cms-kurasi-assignment/v3` (Kelola Materi), `/v3/konfigurasi` (list), `/v3/konfigurasi/baru` (create), `/v3/konfigurasi/$id` (detail, `?edit=1` to edit). Mock API under `/api/cms-kurasi-assignment/v3/konfigurasi`.
-- **Status:** draft, 2026-11-30.
+- **Status:** draft, updated 2026-12-09.
 
 ## Question
 Does the flow still read clearly once the preset is called **Konfigurasi Kurasi**, is not remembered on the materi (the admin re-picks it on every assignment), and has no legacy "Lengkapi" state?
@@ -29,7 +29,10 @@ Does the flow still read clearly once the preset is called **Konfigurasi Kurasi*
 - 2026-12-04: the institusi pickers (assignment dialog and Konfigurasi create/edit) now mirror the existing `GET /cms/institusi` (RFC E8): `nama` search, `limit`/`offset`, `meta.total`. They load 10 at a time with a "Muat lainnya" button and a "Menampilkan N dari M" footer; the seed has 34 institusi so a second page exists. The id-to-name lookup still loads one page of 50.
 - Not exercised in a real browser (typecheck and build only).
 
+- 2026-12-09 (K1, RFC `docs/rfc/cms-instrumen-kurasi-crud.md` section 3.2, Jira MCM-2666): `GET /cms/kelompok-instrumen` returns every kelompok when unfiltered, sorted by `updated_at` desc then `nama`. The `status_siap_pakai` param is dropped (assignment RFC Q30): the list returns every kelompok, ready or not. The pickers send `status=active` only, sort by `nama` on the client, and show a kelompok with 0 kategori or 0 indikator as a disabled option "<nama> · Belum siap". Inactive kelompok stay hidden. The name lookup stays unfiltered. Seed gained four extra kelompok (inactive or not ready) to exercise this.
+
 ## Open questions
+- Kelompok yang sudah dipilih di konfigurasi lalu dinonaktifkan tidak muncul di pilihan saat mengubah konfigurasi; perlu perilaku khusus?
 - Is re-picking on every assignment acceptable, or should the dialog suggest the konfigurasi that matches the current values?
 - Should the dialog show the materi's current values next to the new ones before step 2?
 

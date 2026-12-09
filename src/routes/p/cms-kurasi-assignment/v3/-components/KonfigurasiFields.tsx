@@ -37,9 +37,17 @@ function KelompokPick({
 }) {
   const ready = !!jenjangId && !!tipe
   const q = useQuery({
-    ...kelompokQuery({ jenis, jenjang_id: jenjangId, tipe_materi: tipe || undefined }),
+    ...kelompokQuery({
+      jenis,
+      jenjang_id: jenjangId,
+      tipe_materi: tipe || undefined,
+      status: 'active',
+    }),
     enabled: ready,
   })
+  const rows = [...(q.data?.data ?? [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
+  const notReady = (k: { jumlah_kategori: number; jumlah_indikator: number }) =>
+    k.jumlah_kategori === 0 || k.jumlah_indikator === 0
   return (
     <Field
       label={`Kelompok Instrumen ${jenis}`}
@@ -54,7 +62,8 @@ function KelompokPick({
         disabled={!ready || q.isLoading}
         invalid={!!error}
         placeholder={q.isLoading ? 'Memuat…' : 'Pilih kelompok'}
-        options={(q.data?.data ?? []).map((k) => ({ value: k.id, label: k.nama }))}
+        options={rows.map((k) => ({ value: k.id, label: notReady(k) ? `${k.nama} · Belum siap` : k.nama }))}
+        disabledValues={rows.filter(notReady).map((k) => k.id)}
       />
     </Field>
   )

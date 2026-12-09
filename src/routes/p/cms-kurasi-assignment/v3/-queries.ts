@@ -79,7 +79,12 @@ export const institusiPagedQuery = (nama: string) =>
     staleTime: Infinity,
   })
 
-export const kelompokQuery = (p: { jenis?: Jenis; jenjang_id?: string; tipe_materi?: Tipe }) =>
+export const kelompokQuery = (p: {
+  jenis?: Jenis
+  jenjang_id?: string
+  tipe_materi?: Tipe
+  status?: 'active' | 'inactive'
+}) =>
   queryOptions({
     queryKey: [...key, 'kelompok', p],
     queryFn: () => json<{ data: Kelompok[] }>(`${base}/kelompok-instrumen${qs(p)}`),

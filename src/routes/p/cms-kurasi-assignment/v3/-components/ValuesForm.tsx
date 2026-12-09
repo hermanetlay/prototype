@@ -110,7 +110,15 @@ function KelompokSelect({
   label: string
   k: FieldKey
 }) {
-  const q = useQuery(kelompokQuery({ jenis, jenjang_id: form.jenjangId, tipe_materi: tipe }))
+  const q = useQuery(
+    kelompokQuery({
+      jenis,
+      jenjang_id: form.jenjangId,
+      tipe_materi: tipe,
+      status: 'active',
+    }),
+  )
+  const options = [...(q.data?.data ?? [])].sort((a, b) => a.nama.localeCompare(b.nama, 'id'))
   const which = jenis === 'Media' ? 'media' : 'substansi'
   const id = `kel-${jenis}-${tipe}`
   return (
@@ -126,9 +134,13 @@ function KelompokSelect({
         onChange={(e) => form.setKelompok(tipe, which, e.target.value)}
       >
         <option value="">{q.isLoading ? 'Memuat…' : 'Pilih kelompok'}</option>
-        {q.data?.data.map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.nama}
+        {options.map((x) => (
+          <option
+            key={x.id}
+            value={x.id}
+            disabled={x.jumlah_kategori === 0 || x.jumlah_indikator === 0}
+          >
+            {x.jumlah_kategori === 0 || x.jumlah_indikator === 0 ? `${x.nama} · Belum siap` : x.nama}
           </option>
         ))}
       </select>

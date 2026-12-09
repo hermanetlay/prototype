@@ -24,7 +24,7 @@ export type Option = { value: string; label: string }
 const popup =
   'z-[80] max-h-64 w-(--anchor-width) overflow-auto rounded-lg border border-border bg-surface p-1 shadow-md'
 const item =
-  'flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-body-sm data-highlighted:bg-surface-selected data-disabled:opacity-50'
+  'flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-body-sm data-highlighted:bg-surface-selected data-disabled:cursor-not-allowed data-disabled:opacity-50'
 
 /** Token-styled UI SDK Select. */
 export function SelectInput({

@@ -26,6 +26,10 @@ export type Kelompok = {
   jenis: Jenis
   jenjang_id: string
   tipe: Tipe | null
+  status: 'active' | 'inactive'
+  jumlah_kategori: number
+  jumlah_indikator: number
+  updated_at: string
 }
 
 export type KonfigurasiValues = {
@@ -102,17 +106,35 @@ export const institusi: Institusi[] = [
   ].map((n) => ({ id: `i-bpmp-${n.toLowerCase().replace(/ /g, '-')}`, nama: `BPMP ${n}` })),
 ]
 
-export const kelompok: Kelompok[] = jenjang.flatMap((j) =>
+const generatedKelompok: Kelompok[] = jenjang.flatMap((j) =>
   (['Media', 'Substansi'] as Jenis[]).flatMap((jenis) =>
-    ([null, ...tipeList] as (Tipe | null)[]).map((t) => ({
+    ([null, ...tipeList] as (Tipe | null)[]).map((t, i) => ({
       id: `k-${jenis.toLowerCase()}-${j.id}-${t ? t.split(' ')[0].toLowerCase() : 'umum'}`,
       nama: `Instrumen ${jenis} ${j.nama} ${t ?? '(Semua Tipe)'}`,
       jenis,
       jenjang_id: j.id,
       tipe: t,
+      status: 'active' as const,
+      jumlah_kategori: 3,
+      jumlah_indikator: 12,
+      updated_at: `2026-1${i % 3}-0${(i % 7) + 1}T08:00:00Z`,
     })),
   ),
 )
+
+// Extra kelompok that the pickers must hide: inactive or not ready (no kategori or no indikator).
+const extraKelompok: Kelompok[] = [
+  { id: 'k-media-sd-video-lama', nama: 'Instrumen Media SD Video (Lama)', jenis: 'Media', jenjang_id: 'sd',
+    tipe: 'Video Pembelajaran', status: 'inactive', jumlah_kategori: 3, jumlah_indikator: 12, updated_at: '2026-09-15T08:00:00Z' },
+  { id: 'k-substansi-sd-video-draf', nama: 'Instrumen Substansi SD Video (Draf)', jenis: 'Substansi', jenjang_id: 'sd',
+    tipe: 'Video Pembelajaran', status: 'active', jumlah_kategori: 2, jumlah_indikator: 0, updated_at: '2026-12-01T08:00:00Z' },
+  { id: 'k-media-smp-umum-baru', nama: 'Instrumen Media SMP (Semua Tipe) Baru', jenis: 'Media', jenjang_id: 'smp',
+    tipe: null, status: 'active', jumlah_kategori: 0, jumlah_indikator: 0, updated_at: '2026-12-05T08:00:00Z' },
+  { id: 'k-substansi-smp-artikel-arsip', nama: 'Instrumen Substansi SMP Artikel (Arsip)', jenis: 'Substansi', jenjang_id: 'smp',
+    tipe: 'Buku Teks', status: 'inactive', jumlah_kategori: 0, jumlah_indikator: 0, updated_at: '2026-08-20T08:00:00Z' },
+]
+
+export const kelompok: Kelompok[] = [...generatedKelompok, ...extraKelompok]
 
 const kel = (jenis: Jenis, j: string, t: Tipe | null) =>
   kelompok.find((k) => k.jenis === jenis && k.jenjang_id === j && k.tipe === t)!.id
